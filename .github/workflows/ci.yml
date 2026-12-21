@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / JDK ${{ matrix.java }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        java: ['17', '21']
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Build and run tests (Linux / macOS)
+        if: runner.os != 'Windows'
+        run: ./test.sh
+
+      - name: Build and run tests (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: test.bat
+
+      - name: Run simulation, 5,000 shipments (Linux / macOS)
+        if: runner.os != 'Windows'
+        run: ./run.sh --shipments 5000 --producers 8 --partitions 8
+
+      - name: Run simulation, 5,000 shipments (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: run.bat --shipments 5000 --producers 8 --partitions 8
+
+      - name: Scaling benchmark
+        if: matrix.os == 'ubuntu-latest' && matrix.java == '21'
+        run: java -cp out com.logistics.PartitionScalingDemo
+
+      - name: Upload logs and reports
+        if: matrix.os == 'ubuntu-latest' && matrix.java == '21'
+        uses: actions/upload-artifact@v5
+        with:
+          name: simulation-output
+          path: output/
