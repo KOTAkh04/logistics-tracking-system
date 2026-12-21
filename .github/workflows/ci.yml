@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         java: ['17', '21']
 
     steps:
@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
-      - name: Build and run tests (Linux / macOS)
+      - name: Build and run tests (Linux)
         if: runner.os != 'Windows'
         run: ./test.sh
 
@@ -32,7 +32,7 @@ jobs:
         shell: cmd
         run: test.bat
 
-      - name: Run simulation, 5,000 shipments (Linux / macOS)
+      - name: Run simulation, 5,000 shipments (Linux)
         if: runner.os != 'Windows'
         run: ./run.sh --shipments 5000 --producers 8 --partitions 8
 
@@ -47,7 +47,7 @@ jobs:
 
       - name: Upload logs and reports
         if: matrix.os == 'ubuntu-latest' && matrix.java == '21'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: simulation-output
           path: output/

@@ -196,7 +196,7 @@ in the shipment, the logs and `/stats` a moment later. That is the event-driven 
 
 `./test.sh` runs 20 tests with no test framework (each `test("name", ...)` converts directly to a
 JUnit 5 `@Test` method). GitHub Actions runs the suite and a 5,000-shipment simulation on every
-push, on Linux, Windows and macOS with JDK 17 and 21. The ones that matter most:
+push, on Linux and Windows with JDK 17 and 21. The ones that matter most:
 
 | Test | What it proves |
 |---|---|
